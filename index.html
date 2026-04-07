@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Undangan Pernikahan - Nama & Nama</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Josefin+Sans:wght@300;400;600&family=Lato:wght@300;400;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8d5a3;
+    --gold-dark: #8b6914;
+    --cream: #fdf8f0;
+    --cream-dark: #f5ede0;
+    --brown: #5c3d1e;
+    --brown-light: #8b6340;
+    --text-dark: #2c1810;
+    --text-mid: #5c3d1e;
+    --text-light: #8b6340;
+    --white: #ffffff;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Josefin Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ===== COVER ===== */
+  #cover {
+    min-height: 100vh;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding: 2rem;
+  }
+
+  #cover-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  #bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #bg-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.3);
+    transition: background 0.3s;
+  }
+
+  /* DRAGGABLE TEXT BLOCKS */
+  #cover-content {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none; /* Let drag events pass through to blocks */
+  }
+
+  .drag-block {
+    position: absolute;
+    text-align: center;
+    cursor: move;
+    user-select: none;
+    pointer-events: auto;
+  }
+
+  /* UI Buttons */
+  .btn-open {
+    padding: 12px 36px;
+    border: 1px solid #ffffff;
+    background: transparent;
+    color: #ffffff;
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-open:hover {
+    background: #ffffff;
+    color: #111111;
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  #main-content { display: none; }
+
+  section {
+    padding: 80px 24px;
+    text-align: center;
+    position: relative;
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 6vw, 42px);
+    color: var(--brown);
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+
+  .section-title.script {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(40px, 10vw, 64px);
+    color: var(--gold-dark);
+  }
+
+  .gold-divider {
+    width: 60px;
+    height: 2px;
+    background: var(--gold);
+    margin: 16px auto 32px;
+  }
+
+  .body-text {
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--text-mid);
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  /* ===== COUPLE PROFILE ===== */
+  .couple-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 48px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  @media (min-width: 640px) {
+    .couple-grid { flex-direction: row; align-items: flex-start; justify-content: center; }
+  }
+
+  .couple-photo {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    border: 4px solid var(--gold-light);
+    margin: 0 auto 20px;
+    overflow: hidden;
+  }
+
+  .couple-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ===== GALLERY ===== */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .gallery-item { aspect-ratio: 1; overflow: hidden; border: 1px solid var(--gold-light); }
+  .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: 0.4s; }
+  .gallery-item:hover img { transform: scale(1.05); }
+
+  /* ===== MUSIC TOGGLE ===== */
+  .music-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    z-index: 999;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  .music-btn.playing { animation: rotate 4s linear infinite; }
+  @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* ===== ANIMATIONS ===== */
+  .fade-up { opacity: 0; transform: translateY(30px); transition: 0.8s ease-out; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  .nav-dots { position: fixed; right: 16px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 998; }
+  .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold-light); cursor: pointer; transition: 0.3s; }
+  .nav-dot.active { background: var(--gold); transform: scale(1.5); }
+</style>
+</head>
+<body>
+
+<div id="cover">
+  <div id="cover-bg">
+    <img id="bg-img" src="https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2000&auto=format&fit=crop" alt="Wedding Cover">
+    <div id="bg-overlay"></div>
+  </div>
+
+  <div id="cover-content">
+    <div class="drag-block" style="top: 20%; left: 50%; transform: translateX(-50%);">
+      <p style="letter-spacing: 5px; text-transform: uppercase; font-size: 10px; color: white;">The Wedding of</p>
+    </div>
+    <div class="drag-block" style="top: 30%; left: 50%; transform: translateX(-50%);">
+      <h1 id="txt-names" style="font-family: 'Playfair Display', serif; font-size: 60px; color: white; font-style: italic;">NAMA & NAMA</h1>
+    </div>
+    <div class="drag-block" style="top: 60%; left: 50%; transform: translateX(-50%);">
+      <p style="letter-spacing: 3px; color: white; font-size: 12px;">SABTU, 12 DESEMBER 2025</p>
+    </div>
+    <div class="drag-block" style="top: 75%; left: 50%; transform: translateX(-50%);">
+      <p style="font-size: 10px; color: rgba(255,255,255,0.7); text-transform: uppercase; margin-bottom: 8px;">Kepada Yth.</p>
+      <h2 id="txt-guest" style="font-size: 20px; color: white; font-weight: 300;">Nama Tamu</h2>
+      <button class="btn-open" style="margin-top: 30px;" onclick="openInvitation()">Buka Undangan</button>
+    </div>
+  </div>
+</div>
+
+<div id="main-content">
+  <div class="nav-dots">
+    <div class="nav-dot active" onclick="window.scrollTo(0,0)"></div>
+    <div class="nav-dot"></div>
+    <div class="nav-dot"></div>
+    <div class="nav-dot"></div>
+  </div>
+
+  <section id="intro">
+    <div class="fade-up">
+      <p style="font-size: 28px; color: var(--gold-dark);">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</p>
+      <p class="section-label">Assalamu'alaikum Warahmatullahi Wabarakatuh</p>
+      <div class="gold-divider"></div>
+      <p class="body-text">
+        Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Saudara/i <strong id="intro-guest"></strong> untuk hadir di hari bahagia kami.
+      </p>
+    </div>
+  </section>
+
+  <section id="couple" style="background: white;">
+    <div class="fade-up">
+      <h2 class="section-title script">Mempelai</h2>
+      <div class="couple-grid">
+        <div class="couple-card">
+          <div class="couple-photo">
+            <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=500&auto=format&fit=crop" alt="Mempelai Wanita">
+          </div>
+          <h3 style="font-family: 'Great Vibes', cursive; font-size: 32px;">Nama Wanita</h3>
+          <p class="body-text">Putri dari Bapak Fulan & Ibu Fulani</p>
+        </div>
+        <div style="font-family: 'Great Vibes', cursive; font-size: 50px; color: var(--gold);">&</div>
+        <div class="couple-card">
+          <div class="couple-photo">
+            <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?q=80&w=500&auto=format&fit=crop" alt="Mempelai Pria">
+          </div>
+          <h3 style="font-family: 'Great Vibes', cursive; font-size: 32px;">Nama Pria</h3>
+          <p class="body-text">Putra dari Bapak Fulan & Ibu Fulani</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery" style="background: var(--cream-dark);">
+    <div class="fade-up">
+      <h2 class="section-title">Galeri Momen</h2>
+      <div class="gold-divider"></div>
+      <div class="gallery-grid">
+        <div class="gallery-item"><img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=400&auto=format&fit=crop"></div>
+        <div class="gallery-item"><img src="https://images.unsplash.com/photo-1465495910483-0d674973977e?q=80&w=400&auto=format&fit=crop"></div>
+        <div class="gallery-item"><img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?q=80&w=400&auto=format&fit=crop"></div>
+        <div class="gallery-item"><img src="https://images.unsplash.com/photo-1510076857177-7470076d4098?q=80&w=400&auto=format&fit=crop"></div>
+        <div class="gallery-item"><img src="https://images.unsplash.com/photo-1522673607200-1648482ce486?q=80&w=400&auto=format&fit=crop"></div>
+        <div class="gallery-item"><img src="https://images.unsplash.com/photo-1529636798458-92182e662485?q=80&w=400&auto=format&fit=crop"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="padding: 40px; background: var(--text-dark); color: white; font-size: 11px; letter-spacing: 2px;">
+    &copy; 2025 NAMA & NAMA. ALL RIGHTS RESERVED.
+  </footer>
+</div>
+
+<audio id="bg-music" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+<button class="music-btn" id="music-btn" onclick="toggleMusic()" style="display:none;">🔊</button>
+
+<script>
+  const music = document.getElementById('bg-music');
+  const musicBtn = document.getElementById('music-btn');
+  let isPlaying = false;
+
+  // 1. Setup Guest Names from URL
+  const params = new URLSearchParams(window.location.search);
+  const guest = params.get('to') || 'Tamu Undangan';
+  document.getElementById('txt-guest').innerText = guest;
+  document.getElementById('intro-guest').innerText = guest;
+
+  // 2. Open Invitation
+  function openInvitation() {
+    document.getElementById('cover').style.display = 'none';
+    document.getElementById('main-content').style.display = 'block';
+    musicBtn.style.display = 'flex';
+    
+    music.play().then(() => {
+      isPlaying = true;
+      musicBtn.classList.add('playing');
+    }).catch(() => console.log("Music blocked by browser"));
+
+    initAnimations();
+  }
+
+  // 3. Music Toggle (Mute/Unmute)
+  function toggleMusic() {
+    if (isPlaying) {
+      music.pause();
+      musicBtn.innerText = "🔇";
+      musicBtn.classList.remove('playing');
+    } else {
+      music.play();
+      musicBtn.innerText = "🔊";
+      musicBtn.classList.add('playing');
+    }
+    isPlaying = !isPlaying;
+  }
+
+  // 4. Scroll Animations
+  function initAnimations() {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+  }
+
+  // 5. Draggable Logic (Desktop Only)
+  document.querySelectorAll('.drag-block').forEach(block => {
+    let isDragging = false;
+    block.onmousedown = (e) => {
+      isDragging = true;
+      let shiftX = e.clientX - block.getBoundingClientRect().left;
+      let shiftY = e.clientY - block.getBoundingClientRect().top;
+      
+      document.onmousemove = (e) => {
+        if (!isDragging) return;
+        block.style.left = e.clientX - shiftX + 'px';
+        block.style.top = e.clientY - shiftY + 'px';
+        block.style.transform = 'none';
+      };
+      
+      document.onmouseup = () => { isDragging = false; };
+    };
+  });
+</script>
+</body>
+</html>
